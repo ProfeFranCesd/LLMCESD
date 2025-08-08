@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EstudioPremio - Tutor Virtual</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background-color: #f7f7f7; }
+    h1 { color: #333; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:disabled { background-color: #aaa; }
+    #respuesta { margin-top: 20px; padding: 15px; background-color: #e9ecef; border-left: 5px solid #007bff; min-height: 50px; }
+  </style>
+</head>
+<body>
+
+  <h1>🎓 Tu Tutor Virtual</h1>
+  <p>Ingresa tu última nota y recibe un consejo de estudio personalizado.</p>
+
+  <div class="form-group">
+    <label for="materia">Materia:</label>
+    <input type="text" id="materia" placeholder="Ej: Historia">
+  </div>
+  <div class="form-group">
+    <label for="nota">Nota (del 1 al 10):</label>
+    <input type="number" id="nota" min="1" max="10" placeholder="Ej: 7">
+  </div>
+
+  <button id="enviarBtn">Generar Consejo</button>
+
+  <div id="respuesta">Esperando tu nota...</div>
+
+  <script>
+    const boton = document.getElementById('enviarBtn');
+    const inputMateria = document.getElementById('materia');
+    const inputNota = document.getElementById('nota');
+    const divRespuesta = document.getElementById('respuesta');
+
+    boton.addEventListener('click', async () => {
+      const materia = inputMateria.value.trim();
+      const nota = inputNota.value;
+
+      if (!materia || !nota) {
+        alert('Por favor, completá ambos campos.');
+        return;
+      }
+
+      // Feedback para el usuario
+      boton.disabled = true;
+      divRespuesta.textContent = 'Pensando en un buen consejo...';
+
+      try {
+        // --- Llamada a NUESTRO backend, no a Google ---
+        const response = await fetch('/generar-consejo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ materia, nota })
+        });
+
+        if (!response.ok) {
+          throw new Error('El servidor tuvo un problema.');
+        }
+
+        const data = await response.json();
+        divRespuesta.textContent = data.consejo;
+
+      } catch (error) {
+        divRespuesta.textContent = 'Error: ' + error.message;
+      } finally {
+        boton.disabled = false; // Volver a habilitar el botón
+      }
+    });
+  </script>
+
+</body>
+</html>
